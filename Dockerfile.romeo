@@ -1,0 +1,19 @@
+# Dockerfile for Romeo and Juliet example
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install langextract
+RUN pip install --no-cache-dir langextract
+
+# Copy the example script
+COPY romeo_juliet_example.py .
+
+# Set environment variables (can be overridden)
+ENV USE_OLLAMA=false
+ENV GOOGLE_API_KEY=""
+
+# Create output directory
+RUN mkdir -p /app/output
+
+CMD ["python", "romeo_juliet_example.py"]

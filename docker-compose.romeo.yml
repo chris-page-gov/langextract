@@ -1,0 +1,53 @@
+# Docker Compose for Romeo and Juliet Example
+version: '3.8'
+
+services:
+  # Option 1: Run with Ollama (local models)
+  ollama:
+    image: ollama/ollama:0.5.4
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    command: serve
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/version"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    profiles:
+      - ollama
+
+  # Romeo and Juliet example with Ollama
+  romeo-juliet-ollama:
+    build:
+      context: .
+      dockerfile: Dockerfile.romeo
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - USE_OLLAMA=true
+      - OLLAMA_HOST=http://ollama:11434
+      - MODEL_ID=gemma2:2b
+    volumes:
+      - ./output:/app/output
+    profiles:
+      - ollama
+
+  # Option 2: Run with Gemini API (cloud models)
+  romeo-juliet-gemini:
+    build:
+      context: .
+      dockerfile: Dockerfile.romeo
+    environment:
+      - USE_OLLAMA=false
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    volumes:
+      - ./output:/app/output
+    profiles:
+      - gemini
+
+volumes:
+  ollama-data:
